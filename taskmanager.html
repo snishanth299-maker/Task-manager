@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Manager</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      background:#121212;
+      color:white;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+    }
+
+    .container{
+      width:420px;
+      background:#1e1e1e;
+      padding:20px;
+      border-radius:12px;
+      box-shadow:0 0 10px rgba(255,255,255,0.1);
+    }
+
+    h1{
+      text-align:center;
+      margin-bottom:20px;
+    }
+
+    .task-input{
+      display:flex;
+      gap:10px;
+      margin-bottom:20px;
+    }
+
+    .task-input input{
+      flex:1;
+      padding:10px;
+      border:none;
+      border-radius:6px;
+      outline:none;
+      font-size:16px;
+    }
+
+    .task-input button{
+      padding:10px 15px;
+      border:none;
+      border-radius:6px;
+      background:#4caf50;
+      color:white;
+      cursor:pointer;
+      font-size:15px;
+    }
+
+    ul{
+      list-style:none;
+    }
+
+    li{
+      background:#2a2a2a;
+      padding:12px;
+      margin-bottom:10px;
+      border-radius:8px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .completed{
+      text-decoration:line-through;
+      opacity:0.6;
+    }
+
+    .buttons{
+      display:flex;
+      gap:6px;
+    }
+
+    .buttons button{
+      border:none;
+      padding:6px 10px;
+      border-radius:5px;
+      color:white;
+      cursor:pointer;
+    }
+
+    .done-btn{
+      background:#2196f3;
+    }
+
+    .edit-btn{
+      background:#ff9800;
+    }
+
+    .delete-btn{
+      background:#f44336;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h1>Task Manager</h1>
+
+    <div class="task-input">
+      <input type="text" id="taskInput" placeholder="Enter a task">
+      <button onclick="addTask()">Add</button>
+    </div>
+
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    function saveTasks() {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function displayTasks() {
+
+      const taskList = document.getElementById("taskList");
+
+      taskList.innerHTML = "";
+
+      tasks.forEach((task, index) => {
+
+        const li = document.createElement("li");
+
+        li.innerHTML = `
+
+          <span class="${task.completed ? 'completed' : ''}">
+            ${task.text}
+          </span>
+
+          <div class="buttons">
+
+            <button class="done-btn"
+              onclick="toggleTask(${index})">
+
+              ${task.completed ? 'Undo' : 'Done'}
+
+            </button>
+
+            <button class="edit-btn"
+              onclick="editTask(${index})">
+
+              Edit
+
+            </button>
+
+            <button class="delete-btn"
+              onclick="deleteTask(${index})">
+
+              Delete
+
+            </button>
+
+          </div>
+
+        `;
+
+        taskList.appendChild(li);
+
+      });
+
+    }
+
+    function addTask() {
+
+      const taskInput = document.getElementById("taskInput");
+
+      const text = taskInput.value.trim();
+
+      if(text === "") {
+
+        alert("Please enter a task");
+
+        return;
+
+      }
+
+      tasks.push({
+
+        text:text,
+
+        completed:false
+
+      });
+
+      saveTasks();
+
+      displayTasks();
+
+      taskInput.value = "";
+
+    }
+
+    function toggleTask(index) {
+
+      tasks[index].completed = !tasks[index].completed;
+
+      saveTasks();
+
+      displayTasks();
+
+    }
+
+    function editTask(index) {
+
+      let newTask = prompt(
+        "Edit your task:",
+        tasks[index].text
+      );
+
+      if(newTask !== null && newTask.trim() !== "") {
+
+        tasks[index].text = newTask;
+
+        saveTasks();
+
+        displayTasks();
+
+      }
+
+    }
+
+    function deleteTask(index) {
+
+      tasks.splice(index,1);
+
+      saveTasks();
+
+      displayTasks();
+
+    }
+
+    displayTasks();
+
+  </script>
+
+</body>
+</html>
